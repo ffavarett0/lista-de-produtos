@@ -52,6 +52,22 @@
     outline: 2px solid var(--accent-dark);
     outline-offset: -1px;
   }
+  #stock-filter-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #stock-filter {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+  }
   #list {
     padding: 10px 12px 24px;
   }
@@ -206,6 +222,10 @@
 <header>
   <h1>Relação de Itens</h1>
   <input id="search" type="text" placeholder="Buscar por código ou descrição..." autocomplete="off">
+  <label id="stock-filter-label">
+    <input type="checkbox" id="stock-filter">
+    Somente com estoque
+  </label>
 </header>
 
 <div id="list"></div>
@@ -495,6 +515,7 @@
   const listEl = document.getElementById("list");
   const emptyEl = document.getElementById("empty");
   const searchEl = document.getElementById("search");
+  const stockFilterEl = document.getElementById("stock-filter");
   const overlay = document.getElementById("overlay");
   const overlayCode = document.getElementById("overlay-code");
   const overlayDesc = document.getElementById("overlay-desc");
@@ -586,19 +607,25 @@
     if (e.target === overlay) overlay.classList.remove("open");
   });
 
-  searchEl.addEventListener("input", () => {
+  function applyFilters() {
     const q = searchEl.value.trim().toLowerCase();
-    const filtered = !q
+    let filtered = !q
       ? ITEMS
       : ITEMS.filter(
           (i) =>
             String(i.codigo).includes(q) ||
             i.descricao.toLowerCase().includes(q)
         );
+    if (stockFilterEl.checked) {
+      filtered = filtered.filter((i) => i.saldo > 0);
+    }
     render(filtered);
-  });
+  }
 
-  render(ITEMS);
+  searchEl.addEventListener("input", applyFilters);
+  stockFilterEl.addEventListener("change", applyFilters);
+
+  applyFilters();
 </script>
 
 </body>
